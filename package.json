@@ -1,0 +1,41 @@
+{
+  "name": "unicipher",
+  "version": "1.0.0",
+  "description": "UniCipher educational cipher application backend",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:schema": "node scripts/setup-database.js",
+    "db:seed": "node scripts/seed.js",
+    "db:init": "npm run db:schema && npm run db:seed",
+    "lint": "eslint -c configs/eslint.config.mjs .",
+    "lint:fix": "eslint -c configs/eslint.config.mjs . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlankST77/UniCipher.git"
+  },
+  "author": "Ye Phone Myat Aung - Ronald",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/BlankST77/UniCipher/issues"
+  },
+  "homepage": "https://github.com/BlankST77/UniCipher#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.9.10"
+  }
+}
