@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const userRoutes = require('./routers/User.router');
 const cipherRoutes = require('./routers/Cipher.router');
 const savedKeysRoutes = require('./routers/SavedKeys.router');
@@ -12,6 +13,10 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok', application: 'UniC
 app.use('/api/users', userRoutes);
 app.use('/api/ciphers', cipherRoutes);
 app.use('/api/savedkeys', savedKeysRoutes);
+
+const publicDirectory = path.join(__dirname, 'public');
+app.get(['/', '/ciphers'], (req, res) => res.sendFile(path.join(publicDirectory, 'cipher.html')));
+app.use(express.static(publicDirectory, { index: false }));
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 

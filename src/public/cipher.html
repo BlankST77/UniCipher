@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ee712b" />
+    <meta
+      name="description"
+      content="Explore Atbash, Caesar, Vigenère, and Affine ciphers with UniCipher."
+    />
+    <title>Ciphers · UniCipher</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/cipher.css" />
+    <script src="/js/cipher.js" defer></script>
+    <script src="/js/auth.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#cipher-workspace">Skip to cipher workspace</a>
+
+    <header class="site-header">
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-label="Switch to dark theme"
+      >
+        <img class="moon-icon" src="/images/night.png" width="36" height="36" alt="" />
+        <img class="sun-icon" src="/images/day.png" width="36" height="36" alt="" />
+      </button>
+
+      <nav class="main-navigation" aria-label="Main navigation">
+        <a class="navigation-link is-current" href="/ciphers" aria-current="page">Ciphers</a>
+        <button class="navigation-link" type="button" disabled title="Saved Keys is coming later">
+          Saved Keys
+        </button>
+      </nav>
+
+      <div class="account-controls" id="account-controls">
+        <div class="guest-actions" id="guest-actions">
+          <button class="account-button register-button" type="button" data-auth-mode="register">
+            Register
+          </button>
+          <button class="account-button" type="button" data-auth-mode="login">Login</button>
+        </div>
+        <div class="member-actions" id="member-actions" hidden>
+          <button
+            class="profile-button"
+            id="profile-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="profile-menu"
+          >
+            <span>Profile</span>
+            <span class="profile-avatar" aria-hidden="true"></span>
+          </button>
+          <div class="profile-menu" id="profile-menu" hidden>
+            <p class="profile-username" id="profile-username"></p>
+            <button id="logout-button" type="button">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <dialog
+      class="auth-dialog"
+      id="auth-dialog"
+      aria-labelledby="auth-title"
+      aria-describedby="auth-description"
+    >
+      <button class="auth-close" id="auth-close" type="button" aria-label="Close account form">
+        ×
+      </button>
+      <h2 id="auth-title">Login</h2>
+      <p class="auth-description" id="auth-description">
+        Encryption and decryption are available without an account.
+      </p>
+      <form class="auth-form" id="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="auth-username">Username</label>
+          <input
+            id="auth-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            maxlength="50"
+            required
+          />
+        </div>
+        <div class="auth-field">
+          <label for="auth-password">Password</label>
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+          <p class="auth-field-help" id="auth-password-help" hidden>
+            12+ characters, including a number, an uppercase letter, a lowercase letter, and a
+            special character.
+          </p>
+        </div>
+        <div class="auth-field" id="auth-confirm-field" hidden>
+          <label for="auth-confirm-password">Confirm password</label>
+          <input
+            id="auth-confirm-password"
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            disabled
+          />
+        </div>
+        <p class="auth-error" id="auth-error" role="alert" hidden></p>
+        <button class="auth-submit" id="auth-submit" type="submit">Login</button>
+      </form>
+      <p class="auth-switch">
+        <span id="auth-switch-description">New to UniCipher?</span>
+        <button id="auth-switch-button" type="button">Register</button>
+      </p>
+    </dialog>
+
+    <main class="cipher-page">
+      <aside class="cipher-library" aria-label="Choose a cipher">
+        <label class="search-box" for="cipher-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            id="cipher-search"
+            type="search"
+            placeholder="Search"
+            aria-label="Search ciphers"
+            autocomplete="off"
+            aria-controls="search-results"
+          />
+        </label>
+        <ul class="search-results" id="search-results" aria-label="Matching ciphers" hidden></ul>
+
+        <div class="roller" id="cipher-roller" aria-label="Vertical cipher roller">
+          <button
+            class="roller-arrow previous-button"
+            id="previous-cipher"
+            type="button"
+            aria-label="Previous cipher"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+          </button>
+
+          <div class="scene" id="carousel-scene">
+            <div
+              class="carousel"
+              id="cipher-carousel"
+              role="group"
+              aria-label="Available ciphers"
+            ></div>
+          </div>
+
+          <button
+            class="roller-arrow next-button"
+            id="next-cipher"
+            type="button"
+            aria-label="Next cipher"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <p class="roller-position" id="roller-position" aria-live="polite">Loading ciphers…</p>
+          <button class="retry-button" id="retry-catalogue" type="button" hidden>Retry</button>
+        </div>
+      </aside>
+
+      <section
+        class="cipher-workspace"
+        id="cipher-workspace"
+        aria-labelledby="cipher-title"
+        tabindex="-1"
+      >
+        <h1 id="cipher-title" aria-label="Caesar Cipher">
+          <span class="typewriter-text" aria-hidden="true">Caesar Cipher</span>
+        </h1>
+
+        <div class="message-panel">
+          <label for="plaintext">Plaintext</label>
+          <textarea
+            id="plaintext"
+            spellcheck="false"
+            maxlength="50000"
+            placeholder="Type your message here…"
+          ></textarea>
+        </div>
+
+        <div class="workspace-controls">
+          <div class="key-panel" id="key-panel">
+            <div class="key-fields" id="atbash-controls" hidden>
+              <p class="no-key-label">No key required</p>
+              <p class="key-help">A ↔ Z &nbsp; a ↔ z</p>
+            </div>
+            <div class="key-fields shift-fields" id="caesar-controls">
+              <label for="caesar-shift">Shift</label>
+              <div class="shift-stepper">
+                <button id="decrease-shift" type="button" aria-label="Decrease shift">−</button>
+                <input
+                  id="caesar-shift"
+                  type="number"
+                  value="3"
+                  step="1"
+                  aria-describedby="shift-preview"
+                />
+                <button id="increase-shift" type="button" aria-label="Increase shift">+</button>
+              </div>
+              <p class="shift-preview" id="shift-preview">a → d</p>
+            </div>
+
+            <div class="key-fields keyword-fields" id="vigenere-controls" hidden>
+              <label for="vigenere-keyword">Keyword</label>
+              <input
+                id="vigenere-keyword"
+                type="text"
+                value="ayush"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="keyword-help"
+              />
+              <p class="key-help" id="keyword-help">Letters A–Z only</p>
+            </div>
+
+            <div
+              class="key-fields affine-fields"
+              id="affine-controls"
+              role="group"
+              aria-labelledby="affine-keys-label"
+              hidden
+            >
+              <div class="affine-key-group">
+                <div class="affine-keys-label" id="affine-keys-label">Keys</div>
+                <div class="affine-inputs">
+                  <label for="affine-a">
+                    <span>a</span>
+                    <input
+                      id="affine-a"
+                      type="number"
+                      value="3"
+                      min="0"
+                      max="25"
+                      step="1"
+                      aria-describedby="affine-help"
+                    />
+                  </label>
+                  <label for="affine-b">
+                    <span>b</span>
+                    <input
+                      id="affine-b"
+                      type="number"
+                      value="7"
+                      min="0"
+                      max="25"
+                      step="1"
+                      aria-describedby="affine-help"
+                    />
+                  </label>
+                </div>
+              </div>
+              <p class="key-help" id="affine-help">
+                Where a and b<br />&gt;= 0 and &lt;= 25<br />a != even
+              </p>
+            </div>
+          </div>
+
+          <div class="operation-panel" role="group" aria-label="Cipher mode">
+            <button
+              class="operation-button is-active"
+              type="button"
+              data-operation="encrypt"
+              aria-pressed="true"
+              disabled
+            >
+              Encrypt
+            </button>
+            <button
+              class="operation-button"
+              type="button"
+              data-operation="decrypt"
+              aria-pressed="false"
+              disabled
+            >
+              Decrypt
+            </button>
+          </div>
+        </div>
+
+        <div class="message-panel">
+          <label for="ciphertext">Ciphertext</label>
+          <textarea
+            id="ciphertext"
+            spellcheck="false"
+            maxlength="50000"
+            placeholder="Your encrypted message appears here…"
+            readonly
+          ></textarea>
+        </div>
+
+        <noscript
+          ><p class="noscript-message">
+            Enable JavaScript to choose a cipher and transform messages.
+          </p></noscript
+        >
+      </section>
+
+      <div class="cipher-watermark" id="cipher-watermark" aria-hidden="true">
+        <span class="typewriter-text">Caesar</span>
+      </div>
+    </main>
+  </body>
+</html>

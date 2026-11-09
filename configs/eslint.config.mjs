@@ -25,6 +25,20 @@ export default [
     },
   },
   {
+    files: ['src/public/js/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        document: 'readonly',
+        window: 'readonly',
+        localStorage: 'readonly',
+        fetch: 'readonly',
+        AbortController: 'readonly',
+        ResizeObserver: 'readonly',
+      },
+    },
+  },
+  {
     files: ['src/middlewares/jwt.middleware.js'],
     rules: {
       // Preserve the original callback-based jwt.sign call and its unused return value.

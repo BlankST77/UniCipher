@@ -54,12 +54,21 @@ module.exports.validateRegistration = (req, res, next) => {
 
   if (
     typeof password !== 'string' ||
-    password.length < 8 ||
-    Buffer.byteLength(password, 'utf8') > 72
+    Array.from(password).length < 12 ||
+    !/[0-9]/.test(password) ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[\p{P}\p{S}]/u.test(password)
   ) {
-    res
-      .status(400)
-      .json({ message: 'Password must be at least 8 characters and at most 72 UTF-8 bytes.' });
+    res.status(400).json({
+      message:
+        'Password must contain at least 12 characters, including a number, an uppercase letter, a lowercase letter, and a special character.',
+    });
+    return;
+  }
+
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    res.status(400).json({ message: 'Password must contain at most 72 UTF-8 bytes.' });
     return;
   }
 

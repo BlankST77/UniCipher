@@ -1,6 +1,7 @@
 const pool = require('../src/models/db');
+const cipherServices = require('../src/services/ciphers');
 
-// Catalogue metadata only. No cipher implementations are included in this phase.
+// Catalogue metadata; availability follows the implemented cipher services.
 const algorithms = [
   ['Atbash', 'Substitution', false],
   ['Caesar', 'Substitution', true],
@@ -29,16 +30,18 @@ async function seed() {
     for (const [displayName, category, requiresKey] of algorithms) {
       await client.query(
         `INSERT INTO cipher_algorithms (display_name, category, requires_key, is_available)
-         VALUES ($1, $2, $3, FALSE)
+         VALUES ($1, $2, $3, $4)
          ON CONFLICT (display_name) DO UPDATE SET
            category = EXCLUDED.category,
            requires_key = EXCLUDED.requires_key,
-           is_available = FALSE`,
-        [displayName, category, requiresKey],
+           is_available = EXCLUDED.is_available`,
+        [displayName, category, requiresKey, Object.hasOwn(cipherServices, displayName)],
       );
     }
     await client.query('COMMIT');
-    console.log(`Seeded ${algorithms.length} cipher definitions (no implementations enabled).`);
+    console.log(
+      `Seeded ${algorithms.length} cipher definitions; enabled: ${Object.keys(cipherServices).join(', ')}.`,
+    );
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

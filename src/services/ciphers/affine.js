@@ -3,16 +3,18 @@ function validateAffineInput(text, a, b) {
     throw new TypeError('Text must be a string.');
   }
 
-  if (!Number.isInteger(a) || a < 0 || a > 15) {
-    throw new RangeError('a must be an integer between 0 and 15.');
+  if (!Number.isInteger(a) || a < 0 || a > 25) {
+    throw new RangeError('a must be an integer between 0 and 25.');
   }
 
   if (a % 2 === 0 || a === 13) {
-    throw new RangeError('a must be coprime with 26. Use 1, 3, 5, 7, 9, 11, or 15.');
+    throw new RangeError(
+      'a must be coprime with 26. Use 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, or 25.',
+    );
   }
 
-  if (!Number.isInteger(b) || b < 0 || b > 15) {
-    throw new RangeError('b must be an integer between 0 and 15.');
+  if (!Number.isInteger(b) || b < 0 || b > 25) {
+    throw new RangeError('b must be an integer between 0 and 25.');
   }
 }
 
