@@ -9,6 +9,7 @@ const cipherDefinitions = [
   { name: 'Caesar', label: 'Caesar', controlsId: 'caesar-controls' },
   { name: 'Affine', label: 'Affine', controlsId: 'affine-controls' },
   { name: 'Atbash', label: 'Atbash', controlsId: 'atbash-controls' },
+  { name: 'Playfair', label: 'Playfair', controlsId: 'playfair-controls' },
 ];
 
 const carousel = document.querySelector('#cipher-carousel');
@@ -22,6 +23,7 @@ const plaintext = document.querySelector('#plaintext');
 const ciphertext = document.querySelector('#ciphertext');
 const shiftInput = document.querySelector('#caesar-shift');
 const keywordInput = document.querySelector('#vigenere-keyword');
+const playfairKeywordInput = document.querySelector('#playfair-keyword');
 const affineAInput = document.querySelector('#affine-a');
 const affineBInput = document.querySelector('#affine-b');
 const operationButtons = document.querySelectorAll('[data-operation]');
@@ -340,7 +342,7 @@ function setFieldError(input, message) {
 }
 
 function clearKeyErrors() {
-  [shiftInput, keywordInput, affineAInput, affineBInput].forEach((input) => {
+  [shiftInput, keywordInput, playfairKeywordInput, affineAInput, affineBInput].forEach((input) => {
     input.setCustomValidity('');
     input.removeAttribute('aria-invalid');
     input.removeAttribute('title');
@@ -361,11 +363,12 @@ function readKey(cipher) {
     return { shift: shiftInput.valueAsNumber };
   }
 
-  if (cipher.name === 'Vigenere') {
-    if (!/^[a-z]+$/i.test(keywordInput.value)) {
-      return setFieldError(keywordInput, 'Keyword must contain one or more letters only (A–Z).');
+  if (cipher.name === 'Vigenere' || cipher.name === 'Playfair') {
+    const input = cipher.name === 'Playfair' ? playfairKeywordInput : keywordInput;
+    if (!/^[a-z]+$/i.test(input.value)) {
+      return setFieldError(input, 'Keyword must contain one or more letters only (A–Z).');
     }
-    return { keyword: keywordInput.value };
+    return { keyword: input.value };
   }
 
   const a = affineAInput.valueAsNumber;
@@ -507,7 +510,7 @@ shiftInput.addEventListener('input', updateShiftPreview);
     if (!input.readOnly) updateLiveResult(TYPING_DELAY);
   });
 });
-[shiftInput, keywordInput, affineAInput, affineBInput].forEach((input) => {
+[shiftInput, keywordInput, playfairKeywordInput, affineAInput, affineBInput].forEach((input) => {
   input.addEventListener('input', () => updateLiveResult(TYPING_DELAY));
 });
 operationButtons.forEach((button) =>

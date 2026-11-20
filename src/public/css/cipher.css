@@ -1009,6 +1009,11 @@ h1 {
     padding-inline: 10px;
   }
 
+  .keyword-fields input {
+    font-size: 22px;
+    letter-spacing: 0.5px;
+  }
+
   .operation-panel {
     padding-inline: 7px;
   }
