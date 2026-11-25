@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const TOKEN_STORAGE_KEY = 'unicipher-token';
   const dialog = document.querySelector('#auth-dialog');
   const form = document.querySelector('#auth-form');
   const usernameInput = document.querySelector('#auth-username');
@@ -19,7 +18,6 @@
   let accessToken = '';
   let currentUser = null;
   let authRequest = null;
-  let restoreRequest = null;
   let expiryTimer = null;
 
   function closeProfileMenu() {
@@ -35,27 +33,25 @@
     closeProfileMenu();
   }
 
-  function writeStoredToken(token) {
-    try {
-      if (token) window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
-      else window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-    } catch {
-      // The current session still works in memory when browser storage is unavailable.
+  function removeLegacyStoredData() {
+    const keys = ['memberId', 'role', 'token', 'username', 'unicipher-theme', 'unicipher-token'];
+
+    // Remove known app keys left by older versions without reading their values.
+    for (const storageName of ['localStorage', 'sessionStorage']) {
+      try {
+        const storage = window[storageName];
+        keys.forEach((key) => storage.removeItem(key));
+      } catch {
+        // The application also works when the browser blocks storage access.
+      }
     }
   }
 
-  function stopRestoringSession() {
-    restoreRequest?.abort();
-    restoreRequest = null;
-  }
-
   function clearSession() {
-    stopRestoringSession();
     window.clearTimeout(expiryTimer);
     expiryTimer = null;
     accessToken = '';
     currentUser = null;
-    writeStoredToken('');
     renderAccount();
   }
 
@@ -75,7 +71,6 @@
     window.clearTimeout(expiryTimer);
     accessToken = token;
     currentUser = user;
-    writeStoredToken(token);
     renderAccount();
 
     // Expiry controls the header only. The backend verifies JWTs on protected requests.
@@ -112,30 +107,6 @@
       throw new Error('Unable to load your profile. Please try again.');
     }
     return data.user;
-  }
-
-  async function restoreSession() {
-    let token;
-    try {
-      token = window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
-    } catch {
-      return;
-    }
-    if (!token) return;
-
-    const request = new AbortController();
-    restoreRequest = request;
-    try {
-      const user = await loadProfile(token, request.signal);
-      if (restoreRequest !== request) return;
-      saveSession(token, user);
-    } catch (error) {
-      if (restoreRequest !== request || error.name === 'AbortError') return;
-      if (error.status === 401) clearSession();
-      // A temporary connection failure must not block the public cipher workspace.
-    } finally {
-      if (restoreRequest === request) restoreRequest = null;
-    }
   }
 
   function clearFormErrors() {
@@ -188,7 +159,6 @@
   }
 
   function openAuthForm(nextMode) {
-    stopRestoringSession();
     closeProfileMenu();
     setFormMode(nextMode);
     if (!dialog.open) dialog.showModal();
@@ -313,10 +283,10 @@
         headers: { Authorization: `Bearer ${token}` },
       });
     } catch {
-      // Discarding the local JWT completes logout even if the connection is unavailable.
+      // Discarding the in-memory JWT completes logout even if the connection is unavailable.
     }
   });
 
+  removeLegacyStoredData();
   renderAccount();
-  restoreSession();
 })();

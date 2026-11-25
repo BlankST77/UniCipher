@@ -729,6 +729,31 @@ h1 {
   line-height: 1.4;
 }
 
+.baconian-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.baconian-options label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.baconian-options select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 5px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--orange);
+  color: #151515;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .affine-fields {
   display: grid;
   grid-template-columns: 148px minmax(0, 1fr);
@@ -1012,6 +1037,11 @@ h1 {
   .keyword-fields input {
     font-size: 22px;
     letter-spacing: 0.5px;
+  }
+
+  .baconian-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 
   .operation-panel {

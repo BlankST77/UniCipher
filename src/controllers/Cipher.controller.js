@@ -59,8 +59,9 @@ module.exports.validateCipherRequest = (req, res, next) => {
     return;
   }
 
-  if (req.body.text.length > 50000) {
-    res.status(400).json({ message: 'Messages must contain at most 50,000 characters.' });
+  // Encoded Baconian output can use six characters per plaintext letter, including spacing.
+  if (req.body.text.length > 300000) {
+    res.status(400).json({ message: 'Messages must contain at most 300,000 characters.' });
     return;
   }
 
@@ -80,6 +81,8 @@ module.exports.validateCipherRequest = (req, res, next) => {
             keyword: req.body.key.keyword,
             a: req.body.key.a,
             b: req.body.key.b,
+            variant: req.body.key.variant,
+            format: req.body.key.format,
           },
   };
 
@@ -120,6 +123,14 @@ module.exports.loadCipherForOperation = async (req, res, next) => {
 async function runCipherOperation(req, res, next, operation) {
   const data = res.locals.data;
   const cipher = res.locals.cipher;
+
+  const maxLength = cipher.display_name === 'Baconian' && operation === 'decrypt' ? 300000 : 50000;
+  if (data.text.length > maxLength) {
+    res.status(400).json({
+      message: `Messages must contain at most ${maxLength.toLocaleString('en-US')} characters.`,
+    });
+    return;
+  }
 
   // The existing Vigenere service throws a generic Error for an invalid keyword.
   if (

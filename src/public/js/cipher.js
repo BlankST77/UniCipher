@@ -10,6 +10,7 @@ const cipherDefinitions = [
   { name: 'Affine', label: 'Affine', controlsId: 'affine-controls' },
   { name: 'Atbash', label: 'Atbash', controlsId: 'atbash-controls' },
   { name: 'Playfair', label: 'Playfair', controlsId: 'playfair-controls' },
+  { name: 'Baconian', label: 'Baconian', controlsId: 'baconian-controls' },
 ];
 
 const carousel = document.querySelector('#cipher-carousel');
@@ -26,6 +27,8 @@ const keywordInput = document.querySelector('#vigenere-keyword');
 const playfairKeywordInput = document.querySelector('#playfair-keyword');
 const affineAInput = document.querySelector('#affine-a');
 const affineBInput = document.querySelector('#affine-b');
+const baconianVariantInput = document.querySelector('#baconian-variant');
+const baconianFormatInput = document.querySelector('#baconian-format');
 const operationButtons = document.querySelectorAll('[data-operation]');
 const workspace = document.querySelector('#cipher-workspace');
 const workspaceControls = document.querySelector('.workspace-controls');
@@ -144,7 +147,7 @@ function cancelOperation() {
   setOperationBusy(false);
 }
 
-// Place rectangular faces around a vertical ring, as in the reference carousel.
+// Place rectangular faces around a vertical ring.
 function positionCarouselCells() {
   const cellCount = carousel.children.length;
   if (cellCount === 0) return;
@@ -169,6 +172,7 @@ function updateSelectedCipher() {
   const moveCellFocus = document.activeElement?.classList.contains('carousel__cell');
   cancelOperation();
   animateCipherLabels(cipher.label);
+  ciphertext.maxLength = cipher.name === 'Baconian' ? 300000 : 50000;
 
   cipherDefinitions.forEach((definition) => {
     document.getElementById(definition.controlsId).hidden = definition.name !== cipher.name;
@@ -349,8 +353,13 @@ function clearKeyErrors() {
   });
 }
 
-// Return only the selected cipher's key; never coerce an empty number field to zero.
+// Return only the selected cipher's key never coerce an empty number field to zero.
 function readKey(cipher) {
+  if (cipher.name === 'Baconian') {
+    // These settings select the public code table and notation, rather than a secret key.
+    return { variant: Number(baconianVariantInput.value), format: baconianFormatInput.value };
+  }
+
   if (!cipher.requiresKey) return {};
 
   if (cipher.name === 'Caesar') {
@@ -459,11 +468,6 @@ async function runCipherRequest(data, output) {
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeButton.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
-  try {
-    localStorage.setItem('unicipher-theme', theme);
-  } catch {
-    // Theme switching still works when browser storage is unavailable.
-  }
 }
 
 document.addEventListener('pointerdown', () => {
@@ -513,6 +517,9 @@ shiftInput.addEventListener('input', updateShiftPreview);
 [shiftInput, keywordInput, playfairKeywordInput, affineAInput, affineBInput].forEach((input) => {
   input.addEventListener('input', () => updateLiveResult(TYPING_DELAY));
 });
+[baconianVariantInput, baconianFormatInput].forEach((input) => {
+  input.addEventListener('change', () => updateLiveResult());
+});
 operationButtons.forEach((button) =>
   button.addEventListener('click', () => setOperationMode(button.dataset.operation)),
 );
@@ -521,11 +528,7 @@ themeButton.addEventListener('click', () =>
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
 );
 
-try {
-  setTheme(localStorage.getItem('unicipher-theme') === 'dark' ? 'dark' : 'light');
-} catch {
-  setTheme('light');
-}
+setTheme('light');
 
 // Recalculate the radius when the mobile layout changes the cell height.
 new ResizeObserver(positionCarouselCells).observe(scene);

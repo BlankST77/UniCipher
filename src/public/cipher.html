@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ee712b" />
     <meta
       name="description"
-      content="Explore Atbash, Caesar, Vigenère, Affine, and Playfair ciphers with UniCipher."
+      content="Explore Atbash, Caesar, Vigenère, Affine, Playfair, and Baconian ciphers with UniCipher."
     />
     <title>Ciphers · UniCipher</title>
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
@@ -194,13 +194,12 @@
         <div class="workspace-controls">
           <div class="key-panel" id="key-panel">
             <div class="key-fields" id="atbash-controls" hidden>
-              <p class="no-key-label">No key required</p>
               <p class="key-help">A ↔ Z &nbsp; a ↔ z</p>
             </div>
             <div class="key-fields shift-fields" id="caesar-controls">
               <label for="caesar-shift">Shift</label>
               <div class="shift-stepper">
-                <button id="decrease-shift" type="button" aria-label="Decrease shift">−</button>
+                <button id="decrease-shift" type="button" aria-label="Decrease shift">-</button>
                 <input
                   id="caesar-shift"
                   type="number"
@@ -211,6 +210,34 @@
                 <button id="increase-shift" type="button" aria-label="Increase shift">+</button>
               </div>
               <p class="shift-preview" id="shift-preview">a → d</p>
+            </div>
+
+            <div
+              class="key-fields baconian-fields"
+              id="baconian-controls"
+              role="group"
+              aria-label="Baconian settings"
+              hidden
+            >
+              <div class="baconian-options">
+                <label for="baconian-variant">
+                  <span>Alphabet</span>
+                  <select id="baconian-variant" aria-describedby="baconian-help">
+                    <option value="26">26 letters</option>
+                    <option value="24">24 letters</option>
+                  </select>
+                </label>
+                <label for="baconian-format">
+                  <span>Code format</span>
+                  <select id="baconian-format" aria-describedby="baconian-help">
+                    <option value="ab">a / b</option>
+                    <option value="binary">0 / 1</option>
+                  </select>
+                </label>
+              </div>
+              <p class="key-help" id="baconian-help">
+                <br />24 letters: I/J and U/V share codes.
+              </p>
             </div>
 
             <div class="key-fields keyword-fields" id="vigenere-controls" hidden>

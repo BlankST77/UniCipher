@@ -31,7 +31,6 @@ export default [
       globals: {
         document: 'readonly',
         window: 'readonly',
-        localStorage: 'readonly',
         fetch: 'readonly',
         AbortController: 'readonly',
         ResizeObserver: 'readonly',
