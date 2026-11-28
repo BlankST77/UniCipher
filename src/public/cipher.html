@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ee712b" />
     <meta
       name="description"
-      content="Explore Atbash, Caesar, Vigenère, Affine, Playfair, and Baconian ciphers with UniCipher."
+      content="Explore Atbash, Caesar, Vigenère, Affine, Playfair, Baconian, and Rail Fence ciphers with UniCipher."
     />
     <title>Ciphers · UniCipher</title>
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
@@ -235,9 +235,7 @@
                   </select>
                 </label>
               </div>
-              <p class="key-help" id="baconian-help">
-                <br />24 letters: I/J and U/V share codes.
-              </p>
+              <p class="key-help" id="baconian-help"><br />24 letters: I/J and U/V share codes.</p>
             </div>
 
             <div class="key-fields keyword-fields" id="vigenere-controls" hidden>
@@ -264,6 +262,24 @@
                 aria-describedby="playfair-keyword-help"
               />
               <p class="key-help" id="playfair-keyword-help">Letters A-Z only</p>
+            </div>
+
+            <div
+              class="key-fields keyword-fields rail-fence-fields"
+              id="rail-fence-controls"
+              hidden
+            >
+              <label for="rail-fence-rails">Rails</label>
+              <input
+                id="rail-fence-rails"
+                type="number"
+                value="3"
+                min="2"
+                max="9007199254740991"
+                step="1"
+                aria-describedby="rail-fence-help"
+              />
+              <p class="key-help" id="rail-fence-help">Whole number, 2 or more</p>
             </div>
 
             <div

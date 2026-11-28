@@ -701,7 +701,9 @@ h1 {
 .shift-stepper input::-webkit-inner-spin-button,
 .shift-stepper input::-webkit-outer-spin-button,
 .affine-inputs input::-webkit-inner-spin-button,
-.affine-inputs input::-webkit-outer-spin-button {
+.affine-inputs input::-webkit-outer-spin-button,
+.rail-fence-fields input::-webkit-inner-spin-button,
+.rail-fence-fields input::-webkit-outer-spin-button {
   margin: 0;
   -webkit-appearance: none;
 }
@@ -721,6 +723,11 @@ h1 {
   color: inherit;
   font-size: 30px;
   letter-spacing: 1px;
+}
+
+.rail-fence-fields input {
+  appearance: textfield;
+  -moz-appearance: textfield;
 }
 
 .key-help {

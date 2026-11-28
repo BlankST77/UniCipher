@@ -4,6 +4,7 @@ const { affineEncrypt, affineDecrypt } = require('./affine');
 const { atbashEncrypt, atbashDecrypt } = require('./atbash');
 const { playfairEncrypt, playfairDecrypt } = require('./playfair');
 const { baconianEncrypt, baconianDecrypt } = require('./baconian');
+const { railFenceEncrypt, railFenceDecrypt } = require('./railfence');
 
 // Names match the catalogue. Keep algorithm IDs in the database, not in the UI.
 module.exports = {
@@ -30,5 +31,9 @@ module.exports = {
   Baconian: {
     encrypt: (text, key) => baconianEncrypt(text, key?.variant, key?.format),
     decrypt: (text, key) => baconianDecrypt(text, key?.variant, key?.format),
+  },
+  'Rail Fence': {
+    encrypt: (text, key) => railFenceEncrypt(text, key.rails),
+    decrypt: (text, key) => railFenceDecrypt(text, key.rails),
   },
 };

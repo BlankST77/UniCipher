@@ -11,6 +11,7 @@ const cipherDefinitions = [
   { name: 'Atbash', label: 'Atbash', controlsId: 'atbash-controls' },
   { name: 'Playfair', label: 'Playfair', controlsId: 'playfair-controls' },
   { name: 'Baconian', label: 'Baconian', controlsId: 'baconian-controls' },
+  { name: 'Rail Fence', label: 'Rail Fence', controlsId: 'rail-fence-controls' },
 ];
 
 const carousel = document.querySelector('#cipher-carousel');
@@ -29,6 +30,7 @@ const affineAInput = document.querySelector('#affine-a');
 const affineBInput = document.querySelector('#affine-b');
 const baconianVariantInput = document.querySelector('#baconian-variant');
 const baconianFormatInput = document.querySelector('#baconian-format');
+const railFenceRailsInput = document.querySelector('#rail-fence-rails');
 const operationButtons = document.querySelectorAll('[data-operation]');
 const workspace = document.querySelector('#cipher-workspace');
 const workspaceControls = document.querySelector('.workspace-controls');
@@ -346,7 +348,14 @@ function setFieldError(input, message) {
 }
 
 function clearKeyErrors() {
-  [shiftInput, keywordInput, playfairKeywordInput, affineAInput, affineBInput].forEach((input) => {
+  [
+    shiftInput,
+    keywordInput,
+    playfairKeywordInput,
+    affineAInput,
+    affineBInput,
+    railFenceRailsInput,
+  ].forEach((input) => {
     input.setCustomValidity('');
     input.removeAttribute('aria-invalid');
     input.removeAttribute('title');
@@ -361,6 +370,14 @@ function readKey(cipher) {
   }
 
   if (!cipher.requiresKey) return {};
+
+  if (cipher.name === 'Rail Fence') {
+    const rails = railFenceRailsInput.valueAsNumber;
+    if (!Number.isSafeInteger(rails) || rails < 2) {
+      return setFieldError(railFenceRailsInput, 'Rails must be a safe whole number of at least 2.');
+    }
+    return { rails };
+  }
 
   if (cipher.name === 'Caesar') {
     if (!Number.isSafeInteger(shiftInput.valueAsNumber)) {
@@ -514,7 +531,14 @@ shiftInput.addEventListener('input', updateShiftPreview);
     if (!input.readOnly) updateLiveResult(TYPING_DELAY);
   });
 });
-[shiftInput, keywordInput, playfairKeywordInput, affineAInput, affineBInput].forEach((input) => {
+[
+  shiftInput,
+  keywordInput,
+  playfairKeywordInput,
+  affineAInput,
+  affineBInput,
+  railFenceRailsInput,
+].forEach((input) => {
   input.addEventListener('input', () => updateLiveResult(TYPING_DELAY));
 });
 [baconianVariantInput, baconianFormatInput].forEach((input) => {

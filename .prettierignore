@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+package-lock.json
+.env
+
+# Preserve the original authentication middleware files.
+src/middlewares/bcrypt.middleware.js
+src/middlewares/jwt.middleware.js

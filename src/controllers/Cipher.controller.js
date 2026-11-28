@@ -83,6 +83,7 @@ module.exports.validateCipherRequest = (req, res, next) => {
             b: req.body.key.b,
             variant: req.body.key.variant,
             format: req.body.key.format,
+            rails: req.body.key.rails,
           },
   };
 

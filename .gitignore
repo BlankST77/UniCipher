@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Local environment configuration
+.env
+
+# Local Vercel files
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Tool caches
+.eslintcache
+.cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+
+# Editor temporary files
+*.swp
+*.swo
+*~
