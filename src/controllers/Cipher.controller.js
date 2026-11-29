@@ -125,7 +125,12 @@ async function runCipherOperation(req, res, next, operation) {
   const data = res.locals.data;
   const cipher = res.locals.cipher;
 
-  const maxLength = cipher.display_name === 'Baconian' && operation === 'decrypt' ? 300000 : 50000;
+  let maxLength = 50000;
+  if (operation === 'decrypt') {
+    if (cipher.display_name === 'Baconian') maxLength = 300000;
+    else if (cipher.display_name === 'Hill') maxLength = 50001;
+    else if (cipher.display_name === 'Columnar Transposition') maxLength = 50127;
+  }
   if (data.text.length > maxLength) {
     res.status(400).json({
       message: `Messages must contain at most ${maxLength.toLocaleString('en-US')} characters.`,

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ee712b" />
     <meta
       name="description"
-      content="Explore Atbash, Caesar, Vigenère, Affine, Playfair, Baconian, and Rail Fence ciphers with UniCipher."
+      content="Explore classical ciphers with UniCipher, including Hill, Autokey, and Columnar Transposition."
     />
     <title>Ciphers · UniCipher</title>
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
@@ -264,6 +264,35 @@
               <p class="key-help" id="playfair-keyword-help">Letters A-Z only</p>
             </div>
 
+            <div class="key-fields keyword-fields" id="autokey-controls" hidden>
+              <label for="autokey-keyword">Keyword</label>
+              <input
+                id="autokey-keyword"
+                type="text"
+                value="N"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="autokey-help"
+              />
+              <p class="key-help" id="autokey-help">Letters A-Z only</p>
+            </div>
+
+            <div class="key-fields keyword-fields" id="columnar-controls" hidden>
+              <label for="columnar-keyword">Keyword</label>
+              <input
+                id="columnar-keyword"
+                type="text"
+                value="HACK"
+                maxlength="128"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="columnar-help"
+              />
+              <p class="key-help" id="columnar-help">
+                Letters A-Z only (max 128). Trailing _ is padding.
+              </p>
+            </div>
+
             <div
               class="key-fields keyword-fields rail-fence-fields"
               id="rail-fence-controls"
@@ -321,6 +350,31 @@
               <p class="key-help" id="affine-help">
                 Where a and b<br />&gt;= 0 and &lt;= 25<br />a != even
               </p>
+            </div>
+
+            <div class="key-fields hill-fields" id="hill-controls" hidden>
+              <div class="hill-key-input">
+                <label class="hill-key-label" for="hill-key">Key (4 or 9 values)</label>
+                <input
+                  id="hill-key"
+                  type="text"
+                  value="GYBNQKURP"
+                  placeholder="Letters or numbers"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="128"
+                  aria-describedby="hill-key-help"
+                />
+                <p class="key-help" id="hill-key-help">
+                  Letters A-Z or numbers 0-25 separated by spaces/commas. X padding is kept.
+                </p>
+              </div>
+              <div class="hill-matrix-preview">
+                <p class="hill-matrix-label" id="hill-matrix-label">Key matrix</p>
+                <table id="hill-key-matrix" aria-labelledby="hill-matrix-label">
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
 

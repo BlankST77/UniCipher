@@ -362,6 +362,7 @@ button:disabled {
 }
 
 .cipher-page {
+  position: relative;
   display: grid;
   grid-template-columns: 230px minmax(0, 600px) 190px;
   justify-content: space-between;
@@ -768,6 +769,63 @@ h1 {
   gap: 14px;
 }
 
+.hill-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  align-items: center;
+  gap: 16px;
+}
+
+.hill-key-input {
+  min-width: 0;
+  text-align: left;
+}
+
+.hill-key-label,
+.hill-matrix-label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hill-key-input input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-ink);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 16px;
+  text-align: left;
+}
+
+.hill-matrix-preview {
+  min-width: 0;
+}
+
+#hill-key-matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+#hill-key-matrix td {
+  height: 30px;
+  padding: 3px;
+  border: 1px solid var(--panel-ink);
+  background: rgb(238 113 43 / 8%);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+#hill-key-matrix[data-size=''] {
+  opacity: 0.5;
+}
+
 .affine-keys-label {
   margin-bottom: 2px;
 }
@@ -860,16 +918,28 @@ h1 {
 }
 
 .cipher-watermark {
-  align-self: center;
-  justify-self: center;
+  position: absolute;
+  grid-column: 3;
+  grid-row: 1;
+  inset-inline: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: max(0px, calc(100dvh - var(--header-height) - 34px));
+  overflow: clip;
   margin: 0;
   color: var(--watermark);
   font-size: clamp(100px, min(16vw, 20vh), 190px);
   font-weight: 700;
   line-height: 1;
   opacity: 0.28;
-  transform: rotate(180deg);
+  pointer-events: none;
   user-select: none;
+}
+
+.cipher-watermark .typewriter-text {
+  display: block;
+  transform: rotate(180deg);
   writing-mode: vertical-rl;
 }
 
@@ -899,6 +969,19 @@ h1 {
 
   .main-navigation {
     gap: 30px;
+  }
+
+  .workspace-controls:has(#hill-controls:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-controls:has(#hill-controls:not([hidden])) .operation-panel {
+    flex-direction: row;
+    min-height: auto;
+  }
+
+  .workspace-controls:has(#hill-controls:not([hidden])) .operation-button {
+    flex: 1;
   }
 }
 
@@ -1039,6 +1122,16 @@ h1 {
 
   .key-panel {
     padding-inline: 10px;
+  }
+
+  .hill-fields {
+    grid-template-columns: minmax(0, 1fr) 90px;
+    gap: 12px;
+  }
+
+  #hill-key-matrix td {
+    height: 28px;
+    font-size: 14px;
   }
 
   .keyword-fields input {

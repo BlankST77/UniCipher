@@ -3,6 +3,8 @@
 const TYPING_DELAY = 350;
 const LETTER_DELAY = 65;
 const TARGET_CAROUSEL_FACES = 9;
+const CIPHERTEXT_LIMITS = { Baconian: 300000, Hill: 50001, 'Columnar Transposition': 50127 };
+const HILL_KEY_HELP = 'Letters A-Z or numbers 0-25 separated by spaces/commas. X padding is kept.';
 
 const cipherDefinitions = [
   { name: 'Vigenere', label: 'Vigenère', controlsId: 'vigenere-controls' },
@@ -12,6 +14,9 @@ const cipherDefinitions = [
   { name: 'Playfair', label: 'Playfair', controlsId: 'playfair-controls' },
   { name: 'Baconian', label: 'Baconian', controlsId: 'baconian-controls' },
   { name: 'Rail Fence', label: 'Rail Fence', controlsId: 'rail-fence-controls' },
+  { name: 'Hill', label: 'Hill', controlsId: 'hill-controls' },
+  { name: 'Autokey', label: 'Autokey', controlsId: 'autokey-controls' },
+  { name: 'Columnar Transposition', label: 'Columnar', controlsId: 'columnar-controls' },
 ];
 
 const carousel = document.querySelector('#cipher-carousel');
@@ -26,11 +31,17 @@ const ciphertext = document.querySelector('#ciphertext');
 const shiftInput = document.querySelector('#caesar-shift');
 const keywordInput = document.querySelector('#vigenere-keyword');
 const playfairKeywordInput = document.querySelector('#playfair-keyword');
+const autokeyKeywordInput = document.querySelector('#autokey-keyword');
+const columnarKeywordInput = document.querySelector('#columnar-keyword');
 const affineAInput = document.querySelector('#affine-a');
 const affineBInput = document.querySelector('#affine-b');
 const baconianVariantInput = document.querySelector('#baconian-variant');
 const baconianFormatInput = document.querySelector('#baconian-format');
 const railFenceRailsInput = document.querySelector('#rail-fence-rails');
+const hillKeyInput = document.querySelector('#hill-key');
+const hillMatrix = document.querySelector('#hill-key-matrix');
+const hillMatrixBody = hillMatrix.querySelector('tbody');
+const hillKeyHelp = document.querySelector('#hill-key-help');
 const operationButtons = document.querySelectorAll('[data-operation]');
 const workspace = document.querySelector('#cipher-workspace');
 const workspaceControls = document.querySelector('.workspace-controls');
@@ -61,6 +72,22 @@ function typeText(element, text) {
   });
 }
 
+function fitCipherWatermark() {
+  if (!cipherWatermark.clientHeight || !cipherWatermark.clientWidth) return;
+
+  const text = cipherWatermark.querySelector('.typewriter-text');
+  const baseSize = Number.parseFloat(window.getComputedStyle(cipherWatermark).fontSize);
+  text.style.fontSize = `${baseSize}px`;
+
+  // Measure the full name, including letters waiting for their typing animation.
+  const scale = Math.min(
+    1,
+    Math.max(1, cipherWatermark.clientHeight - 16) / text.scrollHeight,
+    Math.max(1, cipherWatermark.clientWidth - 16) / text.scrollWidth,
+  );
+  text.style.fontSize = `${Math.max(1, Math.floor(baseSize * scale))}px`;
+}
+
 function animateCipherLabels(name) {
   if (displayedCipherName === name) return;
   displayedCipherName = name;
@@ -69,6 +96,7 @@ function animateCipherLabels(name) {
   cipherTitle.setAttribute('aria-label', `${name} Cipher`);
   typeText(cipherTitle.querySelector('.typewriter-text'), `${name} Cipher`);
   typeText(cipherWatermark.querySelector('.typewriter-text'), name);
+  fitCipherWatermark();
 }
 
 function getSelectedCipher() {
@@ -174,7 +202,7 @@ function updateSelectedCipher() {
   const moveCellFocus = document.activeElement?.classList.contains('carousel__cell');
   cancelOperation();
   animateCipherLabels(cipher.label);
-  ciphertext.maxLength = cipher.name === 'Baconian' ? 300000 : 50000;
+  ciphertext.maxLength = CIPHERTEXT_LIMITS[cipher.name] || 50000;
 
   cipherDefinitions.forEach((definition) => {
     document.getElementById(definition.controlsId).hidden = definition.name !== cipher.name;
@@ -352,14 +380,66 @@ function clearKeyErrors() {
     shiftInput,
     keywordInput,
     playfairKeywordInput,
+    autokeyKeywordInput,
+    columnarKeywordInput,
     affineAInput,
     affineBInput,
     railFenceRailsInput,
+    hillKeyInput,
   ].forEach((input) => {
     input.setCustomValidity('');
     input.removeAttribute('aria-invalid');
     input.removeAttribute('title');
   });
+}
+
+function parseHillKeyInput() {
+  const key = hillKeyInput.value.trim();
+  const compactKey = key.replace(/\s/g, '');
+  let values;
+  if (/^[a-z]+$/i.test(compactKey)) {
+    values = Array.from(compactKey.toUpperCase(), (letter) => letter.charCodeAt(0) - 65);
+  } else if (/^\d+(?:[\s,;]+\d+)*$/.test(key)) {
+    values = key.split(/[\s,;]+/).map(Number);
+  } else {
+    return { matrix: null, error: 'Use letters A-Z or separated whole numbers.' };
+  }
+
+  if (values.length !== 4 && values.length !== 9) {
+    return { matrix: null, error: 'Enter exactly 4 or 9 values.' };
+  }
+  if (values.some((value) => !Number.isInteger(value) || value < 0 || value > 25)) {
+    return { matrix: null, error: 'Numbers must be integers between 0 and 25.' };
+  }
+
+  const size = Math.sqrt(values.length);
+  const matrix = Array.from({ length: size }, (_, row) =>
+    values.slice(row * size, (row + 1) * size),
+  );
+  let det;
+  if (size === 2) {
+    det = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+  } else {
+    const [[a, b, c], [d, e, f], [g, h, i]] = matrix;
+    det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+  }
+  const error = det % 2 === 0 || det % 13 === 0 ? 'Key matrix must be invertible modulo 26.' : '';
+  return { matrix, error };
+}
+
+function renderHillMatrix(matrix) {
+  const size = matrix?.length || 3;
+  hillMatrix.dataset.size = matrix ? String(size) : '';
+  hillMatrixBody.replaceChildren();
+  for (let row = 0; row < size; row++) {
+    const tableRow = document.createElement('tr');
+    for (let column = 0; column < size; column++) {
+      const cell = document.createElement('td');
+      cell.textContent = matrix ? String(matrix[row][column]) : '-';
+      tableRow.append(cell);
+    }
+    hillMatrixBody.append(tableRow);
+  }
 }
 
 // Return only the selected cipher's key never coerce an empty number field to zero.
@@ -370,6 +450,14 @@ function readKey(cipher) {
   }
 
   if (!cipher.requiresKey) return {};
+
+  if (cipher.name === 'Hill') {
+    const { matrix, error } = parseHillKeyInput();
+    renderHillMatrix(matrix);
+    hillKeyHelp.textContent = error || HILL_KEY_HELP;
+    if (error) return setFieldError(hillKeyInput, error);
+    return { keyword: hillKeyInput.value };
+  }
 
   if (cipher.name === 'Rail Fence') {
     const rails = railFenceRailsInput.valueAsNumber;
@@ -389,10 +477,19 @@ function readKey(cipher) {
     return { shift: shiftInput.valueAsNumber };
   }
 
-  if (cipher.name === 'Vigenere' || cipher.name === 'Playfair') {
-    const input = cipher.name === 'Playfair' ? playfairKeywordInput : keywordInput;
+  const keywordFields = {
+    Vigenere: keywordInput,
+    Playfair: playfairKeywordInput,
+    Autokey: autokeyKeywordInput,
+    'Columnar Transposition': columnarKeywordInput,
+  };
+  if (keywordFields[cipher.name]) {
+    const input = keywordFields[cipher.name];
     if (!/^[a-z]+$/i.test(input.value)) {
       return setFieldError(input, 'Keyword must contain one or more letters only (A–Z).');
+    }
+    if (input === columnarKeywordInput && input.value.length > 128) {
+      return setFieldError(input, 'Columnar keyword must contain at most 128 letters.');
     }
     return { keyword: input.value };
   }
@@ -417,6 +514,8 @@ function updateLiveResult(delay = 0) {
   const cipher = getSelectedCipher();
   if (!cipher) return;
 
+  // Validate keys and update the Hill preview even before a message has been entered.
+  const key = readKey(cipher);
   const { source, output } = getMessageFields();
   if (source.value.length === 0) {
     output.value = '';
@@ -427,7 +526,6 @@ function updateLiveResult(delay = 0) {
   // Keep the last result while typing and waiting; show no placeholder between results.
   output.placeholder = '';
 
-  const key = readKey(cipher);
   if (key == null) {
     output.value = '';
     return;
@@ -535,9 +633,12 @@ shiftInput.addEventListener('input', updateShiftPreview);
   shiftInput,
   keywordInput,
   playfairKeywordInput,
+  autokeyKeywordInput,
+  columnarKeywordInput,
   affineAInput,
   affineBInput,
   railFenceRailsInput,
+  hillKeyInput,
 ].forEach((input) => {
   input.addEventListener('input', () => updateLiveResult(TYPING_DELAY));
 });
@@ -556,6 +657,7 @@ setTheme('light');
 
 // Recalculate the radius when the mobile layout changes the cell height.
 new ResizeObserver(positionCarouselCells).observe(scene);
+new ResizeObserver(fitCipherWatermark).observe(cipherWatermark);
 animateCipherLabels('Caesar');
 updateShiftPreview();
 loadCatalogue();
